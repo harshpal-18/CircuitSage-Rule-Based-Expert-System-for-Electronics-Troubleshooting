@@ -1,0 +1,62 @@
+/*
+   Project: CircuitSage
+   Description: Expert System for troubleshooting basic ECE Lab circuits.
+   Domain: Real-world Electronics Debugging
+*/
+
+% --- DYNAMIC MEMORY ---
+% Stores user answers so we don't ask the same question twice.
+:- dynamic(observed/1).
+
+% --- MAIN ENTRY POINT ---
+start_tool :-
+    nl, write('--- ELECTRONICS LAB DIAGNOSTIC TOOL ---'), nl,
+    write('Answer with "y." or "n." (end with a dot)'), nl, nl,
+    find_fault(Fault),
+    nl, write('Diagnosed Fault: '), write(Fault), nl,
+    write('Recommended Action: '), action(Fault), nl,
+    undo. % Clears memory after run
+
+% --- INFERENCE ENGINE (The Logic) ---
+% The system tries to match rules to find the fault.
+
+find_fault(blown_fuse) :-
+    check(circuit_has_no_power),
+    check(fuse_wire_is_broken).
+
+find_fault(resistor_burnt) :-
+    check(component_looks_charred),
+    check(smell_of_burning_plastic).
+
+find_fault(capacitor_leaking) :-
+    check(component_is_bulging),
+    check(fluid_leaking_on_board).
+
+find_fault(bad_solder_joint) :-
+    check(connection_is_loose),
+    check(solder_looks_dull_or_cracked).
+
+find_fault(unknown_error). % Fallback
+
+% --- KNOWLEDGE BASE (Actions) ---
+action(blown_fuse) :- write('Replace the fuse with one of the same amperage.').
+action(resistor_burnt) :- write('Check input voltage and replace the resistor.').
+action(capacitor_leaking) :- write('Desolder carefully and replace capacitor.').
+action(bad_solder_joint) :- write('Re-heat the joint and apply fresh solder.').
+action(unknown_error) :- write('Consult your lab instructor or check the schematic.').
+
+% --- USER INTERFACE ENGINE ---
+check(Symptom) :-
+    (observed(Symptom) -> true ;
+     observed(no(Symptom)) -> fail ;
+     ask(Symptom)).
+
+% Questions
+ask(Symptom) :-
+    format('Is this true: ~w? ', [Symptom]),
+    read(Input),
+    (Input == y -> assert(observed(Symptom)) ;
+     assert(observed(no(Symptom))), fail).
+
+% Cleanup
+undo :- retractall(observed(_)).000
